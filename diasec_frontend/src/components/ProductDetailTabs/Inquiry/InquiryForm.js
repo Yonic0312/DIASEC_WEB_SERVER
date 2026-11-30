@@ -92,7 +92,7 @@ const InquiryForm = ({ pid: pidProp, onClose, onSuccess }) => {
 
     return (
         <form onSubmit={handleSubmit} className={formWrapClass}>
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start justify-between gap-4 z-[10000]">
                 <h2 
                     id={isModal ? 'inquiry-modal-title' : undefined}
                     className="text-xl font-semibold"
