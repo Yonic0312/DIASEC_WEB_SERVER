@@ -201,7 +201,7 @@ const OrderForm = () => {
     const [postcode, setPostcode] = useState(reloadDraft?.postcode ?? '');
     const [address, setAddress] = useState(reloadDraft?.address ?? '');
     const [detailAddress, setDetailAddress] = useState(reloadDraft?.detailAddress ?? '');
-    const [isSameAsOrderer, setIsSameAsOrderer] = useState(reloadDraft?.isSameAsOrderer ?? true)
+    const [isSameAsOrderer, setIsSameAsOrderer] = useState(reloadDraft?.isSameAsOrderer ?? true);
 
     // 크레딧 계산
     const [usedCredit, setUsedCredit] = useState(() => Number(reloadDraft?.usedCredit) || 0);
@@ -1256,7 +1256,7 @@ const OrderForm = () => {
                     <div
                         key={index}
                         className="
-                            flex flex-row w-full h-full
+                            flex flex-row w-full h-full border-b border-gray-200
                             px-2 md:px-5 
                             py-2">
                         <div className="
