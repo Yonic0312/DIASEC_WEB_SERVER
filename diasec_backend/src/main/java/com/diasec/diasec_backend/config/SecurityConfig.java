@@ -71,11 +71,7 @@ public class SecurityConfig {
                     "/api/inquiry/list",
                     "/popupClose.html",
                     "/login/**", 
-                    "/oauth2/**",
-                    "/api/biz-consult/register",
-                    "/api/biz-consult/list",
-                    "/api/biz-consult/view/**",
-                    "/api/biz-consult/check-password"
+                    "/oauth2/**"
                 ).permitAll()
 
                 // [배포·동기화 주의] 나이스페이 PG 공개 경로 — 로컬 SecurityConfig로 통째 덮어쓰면 웹훅·return 403 발생
@@ -116,15 +112,6 @@ public class SecurityConfig {
                     "/api/order/insert", "/api/order/guest-search", "/api/order/detail/**",
                     "/api/order/cancel", "/api/order/cancelRequest", "/api/order/guest-reset-password", "/api/order/update-retouch",
                     "/api/order/retouch/*/approve", "/api/order/retouch/*/reject"
-                ).permitAll()
-
-                // 기업컨설팅 (비회원 신청·조회)
-                .requestMatchers(
-                    "/api/biz-consult/register",
-                    "/api/biz-consult/list",
-                    "/api/biz-consult/view/**",
-                    "/api/biz-consult/check-password",
-                    "/api/biz-consult/delete"
                 ).permitAll()
 
                 .requestMatchers(

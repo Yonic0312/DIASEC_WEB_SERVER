@@ -291,7 +291,6 @@ const Admin_Home = () => {
 
     const [visitStats, setVisitStats] = useState({ today: 0, total: 0, online: 0 });
     const [inquiryUnanswered, setInquiryUnanswered] = useState(0);
-    const [bizConsultCount, setBizConsultCount] = useState(0);
     const [bizPartnerCount, setBizPartnerCount] = useState(0);
     const [orderCounts, setOrderCounts] = useState({});
     const [orderTotal, setOrderTotal] = useState(0);
@@ -310,12 +309,11 @@ const Admin_Home = () => {
         const run = async () => {
             setLoading(true);
             try {
-                const [vis, inq, ord, orderCountRes, bizConsult, bizPartner, diskRes] = await Promise.all([
+                const [vis, inq, ord, orderCountRes, bizPartner, diskRes] = await Promise.all([
                     axios.get(`${API}/admin/visit/stats`, { withCredentials: true }).then((r) => r.data),
                     axios.get(`${API}/inquiry/unanswered`).then((r) => r.data),
                     axios.get(`${API}/order/admin/count-by-status`, { withCredentials: true }).then((r) => r.data),
                     axios.get(`${API}/order/admin/order-count`, { withCredentials: true }).then((r) => r.data),
-                    axios.get(`${API}/admin/biz-consult/count`, { withCredentials: true }).then((r) => r.data),
                     axios.get(`${API}/admin/biz-partner/count`, { withCredentials: true }).then((r) => r.data),
                     axios
                         .get(`${API}/admin/disk`, {withCredentials: true })
@@ -325,7 +323,6 @@ const Admin_Home = () => {
                 if (cancelled) return;
                 setVisitStats(vis || { today: 0, total: 0, online: 0 });
                 setInquiryUnanswered(Number(inq) || 0);
-                setBizConsultCount(Number(bizConsult) || 0);
                 setBizPartnerCount(Number(bizPartner) || 0);
                 setDisk(diskRes || null);
                 const map = {};
@@ -462,7 +459,6 @@ const Admin_Home = () => {
             { label: '회원 매출 순위', path: '/admin_MemberSalesRanking' },
             { label: '페이지 접속 통계', path: '/admin_PageView' },
             { label: '고객 문의', path: '/admin_InquiryList' },
-            // { label: '기업컨설팅', path: '/admin_BizConsultList' },
             { label: '업무제휴', path: '/admin_BizPartnerList' },
             { label: '보정 요청', path: '/admin_AdminRetouchList' },
             { label: '공지사항', path: '/admin_NoticeManager' },
@@ -528,14 +524,6 @@ const Admin_Home = () => {
                     accent={inquiryUnanswered > 0 ? 'text-amber-700' : undefined}
                     onClick={() => navigate('/admin_InquiryList')}
                 />
-                {/* <StatCard
-                    title="기업컨설팅 신청"
-                    value={`${bizConsultCount.toLocaleString()}건`}
-                    subtitle="미완료 신청 건수"
-                    hint={bizConsultCount > 0 ? '처리가 필요합니다.' : '모두 처리됨'}
-                    accent={bizConsultCount > 0 ? 'text-amber-700' : undefined}
-                    onClick={() => navigate('/admin_BizConsultList')}
-                /> */}
                 <StatCard 
                     title="업무제휴 신청"
                     value={`${bizPartnerCount.toLocaleString()}건`}
