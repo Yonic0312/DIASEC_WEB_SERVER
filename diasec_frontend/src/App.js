@@ -9,6 +9,7 @@ import { MemberProvider } from './context/MemberContext';
 import { PartnerProvider } from './context/PartnerContext';
 import { SitePromoProvider } from './context/SitePromoContext';
 import AdminRoute from './components/common/AdminRoute';
+import NotFound from './components/common/NotFound';
 
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css'
@@ -40,7 +41,7 @@ import AddrModify from './components/Member/Addr/AddrModify'
 import AddrRegister from './components/Member/Addr/AddrRegister'
 import Member_Sidebar from './components/Member/Member_Sidebar'
 import Cart from './components/Member/Items/Cart'
-import OrderForm from './components/Order/OrderForm'
+import OrderForm from './components/Order/OrderForm'                 
 import OrderComplete from './components/Order/OrderComplete'
 import OrderDetail from './components/Member/Order/OrderDetail'
 import OrderTracking from './components/Member/Order/OrderTracking'
@@ -599,7 +600,8 @@ function App() {
                         <Route path="/admin_SoldFrames" element={<AdminRoute><Admin_SoldFrames /></AdminRoute>} />
                         <Route path="/admin_MainBlog" element={<AdminRoute><Admin_MainBlog /></AdminRoute>} />
                         <Route path="/admin_PageView" element={<AdminRoute><Admin_PageView /></AdminRoute>} />
-                        
+
+                        <Route path="*" element={<NotFound />} />
                     </Route>
                 </Routes>
                 <ToastContainer

@@ -7,10 +7,7 @@ import { useState, useEffect, useContext, useRef } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom'
 import axios from 'axios';
 import { MemberContext } from '../../context/MemberContext'
-import BankTransfer from './PaymentMethods/BankTransfer'
 import requestCardPayment from './PaymentMethods/CardPayment'
-import requestKakaoPay from './PaymentMethods/KakaoPay'
-import requestRealTimeTransfer from './PaymentMethods/RealTimeTransfer'
 import requestVBankPayment from './PaymentMethods/VBankPayment';
 import { toast } from 'react-toastify';
 import { usePartner } from '../../context/PartnerContext';
@@ -879,40 +876,6 @@ const OrderForm = () => {
                 console.error(err);
                 toast.error('결제 준비 중 오류가 발생했습니다.');
             }
-            return;
-        }
-
-        // 카카오페이 결제
-        if (paymentMethod === '카카오페이') {
-            requestKakaoPay({
-                ordererName,
-                phone: `${phone1}-${phone2}-${phone3}`,
-                email: finalEmail,
-                amount: finalPrice,
-                onSuccess: async () => {
-                    await submitOrder();
-                },
-                onFail: () => {
-                    toast.error('결제가 실패했습니다. 다시 시도해주세요.');
-                }
-            });
-            return;
-        }
-
-        // 실시간계좌이체(토스) 결제
-        if (paymentMethod === '실시간계좌이체') {
-            requestRealTimeTransfer({
-                ordererName,
-                phone: `${phone1}-${phone2}-${phone3}`,
-                email: finalEmail,
-                amount: finalPrice,
-                onSuccess: async () => {
-                    await submitOrder();
-                },
-                onFail: () => {
-                    toast.error('결제가 실패했습니다. 다시 시도해주세요.');
-                }
-            });
             return;
         }
     }
@@ -1838,28 +1801,6 @@ const OrderForm = () => {
                     </button>
                     ))}
                 </div>
-
-                {/* 💡 이 아래 부분에 각각 컴포넌트를 조건부로 렌더링합니다 */}
-                {paymentMethod === "가상계좌" && (
-                    <BankTransfer 
-                        bankAccount={bankAccount} setBankAccount={setBankAccount}
-                        depositor={depositor} setDepositor={setDepositor}
-                        receiptType={receiptType} setReceiptType={setReceiptType}
-                        receiptMethod={receiptMethod} setReceiptMethod={setReceiptMethod}
-                        receiptInfo= {receiptInfo} setReceiptInfo={setReceiptInfo} // 휴대폰번호 or 사업자 번호
-                    />
-                )}
-
-                {paymentMethod === "카카오페이" && (
-                    <div className="
-                        flex flex-col p-2 gap-2
-                        md:text-sm text-[clamp(11px,1.8252vw,14px)]">
-                        <span className="flex">- 카카오페이는 카카오톡에서 카드 등록 후 간단하게 비밀번호만으로 결제할 수 있는 빠르고 편리한 모바일 결제 서비스입니다.</span>
-                        <span className="flex">- 카카오머니로 결제 시, 현금영수증 발급은 ㈜카카오페이에서 발급가능합니다.</span>
-                        <span className="flex">- 카카오페이 간편결제 혜택 및 할부 적용 여부는 해당 카드사 정책에 따라 변경될 수 있습니다.</span>
-                        <span className="flex">- 자세한 내용은 카카오페이에서 제공하는 카드사별 정책을 확인해주세요.</span>
-                    </div>
-                )}
             </div>
             </>
             )}
