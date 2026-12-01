@@ -84,6 +84,7 @@ public class MemberService {
         return memberMapper.selectMemberByNameAndPhone(member);
     }
 
+    @Transactional
     public MemberVo resetPasswordWithTempPassword(MemberVo member) {
         MemberVo user = memberMapper.findByIdNameAndEmailOrPhone(member);
         
