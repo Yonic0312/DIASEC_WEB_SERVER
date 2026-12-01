@@ -129,8 +129,8 @@ public class ProductService {
     }
 
     // 상품 판매량 없데이트
-    public void updateProductSales(Long pid) {
-        productMapper.updateProductSales(pid);
+    public void updateProductSales(Long pid, int quantity) {
+        productMapper.updateProductSales(pid, quantity);
     }
 
     // 컬렉션 목록 조회
