@@ -6,21 +6,18 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.diasec.diasec_backend.dao.AuthorMapper;
 import com.diasec.diasec_backend.dao.CartMapper;
 import com.diasec.diasec_backend.dao.CreditMapper;
 import com.diasec.diasec_backend.dao.DeliveryAddressMapper;
 import com.diasec.diasec_backend.dao.MemberMapper;
 import com.diasec.diasec_backend.dao.OrderMapper;
 import com.diasec.diasec_backend.dao.WishlistMapper;
-import com.diasec.diasec_backend.util.ImageUtil;
 import com.diasec.diasec_backend.vo.CreditVo;
 import com.diasec.diasec_backend.vo.MemberVo;
 
@@ -37,8 +34,6 @@ public class MemberService {
     private final CartMapper cartMapper;
     private final OrderMapper orderMapper;
     private final CreditMapper creditMapper;
-    private final AuthorMapper authorMapper;
-    private final ImageUtil imageUtil;
     private final BCryptPasswordEncoder passwordEncoder;
     private final MailService mailService;
     private final CreditService creditService;
@@ -118,16 +113,6 @@ public class MemberService {
     // 회원탈퇴
     @Transactional
     public void deleteMember(String id) {
-        // [author_image 테이블 정보 삭제]
-        List<Map<String, Object>> authorImages = authorMapper.selectAuthorImages(id);
-        for (Map<String, Object> img : authorImages) {
-            String imageUrl = (String) img.get("image_url");
-            if (imageUrl != null && !imageUrl.isEmpty()) {
-                imageUtil.deleteImage(imageUrl);
-            }
-        }
-        authorMapper.deleteAuthorById(id); // 테이블 정보 삭제
-        // member 테이블 정보 삭제
         memberMapper.deleteMember(id); 
         
         // delivery_address 테이블 정보 삭제
