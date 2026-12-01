@@ -9,6 +9,7 @@ import { MemberProvider } from './context/MemberContext';
 import { PartnerProvider } from './context/PartnerContext';
 import { SitePromoProvider } from './context/SitePromoContext';
 import AdminRoute from './components/common/AdminRoute';
+import MemberRoute from './components/common/MemberRoute';
 import NotFound from './components/common/NotFound';
 
 import { ToastContainer } from 'react-toastify';
@@ -41,7 +42,7 @@ import AddrModify from './components/Member/Addr/AddrModify'
 import AddrRegister from './components/Member/Addr/AddrRegister'
 import Member_Sidebar from './components/Member/Member_Sidebar'
 import Cart from './components/Member/Items/Cart'
-import OrderForm from './components/Order/OrderForm'                 
+import OrderForm from './components/Order/OrderForm'
 import OrderComplete from './components/Order/OrderComplete'
 import OrderDetail from './components/Member/Order/OrderDetail'
 import OrderTracking from './components/Member/Order/OrderTracking'
@@ -535,29 +536,36 @@ function App() {
                         <Route path="/find_Id_success" element={<Find_Id_success />} />
                         <Route path="/find_Pwd" element={<Find_Pwd />} />
                         <Route path="/find_Pwd_success" element={<Find_Pwd_success />} />
-                        <Route path="/modify" element={<Modify />} />
-                        <Route path="/changePwd" element={<ChangePwd />} />
-                        <Route path="/cart" element={<Cart />} />
-                        <Route path="/orderList" element={<OrderList />} />
+
+                        <Route element={<MemberRoute />}>
+                            <Route path="/modify" element={<Modify />} />
+                            <Route path="/changePwd" element={<ChangePwd />} />
+                            <Route path="/cart" element={<Cart />} />
+                            <Route path="/orderList" element={<OrderList />} />            
+                            <Route path="/addrList" element={<AddrList />} />            
+                            <Route path="/addrModify/:cno" element={<AddrModify />} />
+                            <Route path="/addrRegister" element={<AddrRegister />} />
+                            <Route path="/wishList" element={<WishList />} />
+                            <Route path="/myInquiryList" element={<MyInquiryList />} />
+                            <Route path="/creditHistory" element={<CreditHistory />} />
+                            <Route path="/mypage" element={<MemberHome />} />
+                            <Route path="/mypage/retouch" element={<MyRetouchList />} />
+                            <Route path="/mypage/partner" element={<Member_PartnerStatus />} />
+                        </Route>
+
                         <Route path="/orderDetail/:oid" element={<OrderDetail />} />
                         <Route path="/orderTracking/:itemId" element={<OrderTracking />} />
-                        <Route path="/addrList" element={<AddrList />} />
-                        <Route path="/addrModify/:cno" element={<AddrModify />} />
-                        <Route path="/addrRegister" element={<AddrRegister />} />
-                        <Route path="/wishList" element={<WishList />} />
                         <Route path="/none_custom_detail" element={<None_Custom_Detail/>} />
                         <Route path="/main_Items" element={<Main_Items/>} />
                         <Route path="/orderForm" element={<OrderForm/>} />
                         <Route path="/orderComplete" element={<OrderComplete/>} />
                         <Route path="/introduce" element={<Main_Introduce/>} />
-                        <Route path="/pricePolicy" element={<Main_PricePolicy/>} />
+                        <Route path="/pricePolicy" element={<Main_PricePolicy />} />
                         <Route path="/mainEvent" element={<Main_Event/>} />
                         <Route path="/mainEventDetail/:id" element={<Main_EventDetail/>} />
                         <Route path="/reviewWrite" element={<ReviewWrite/>} />
                         <Route path="/inquiryForm" element={<InquiryForm/>} />
                         <Route path="/productDetail" element={<ProductDetail />} />
-                        <Route path="/myInquiryList" element={<MyInquiryList />} />
-                        <Route path="/creditHistory" element={<CreditHistory />} />
                         <Route path="/supportMain" element={<SupportMain />} />
                         <Route path="/supportInquiryForm" element={<SupportInquiryForm />} />
                         <Route path="/supportMyInquiryList" element={<SupportMyInquiryList />} />
@@ -567,8 +575,6 @@ function App() {
                         <Route path="/bulkOrderDiscount" element={<BulkOrderDiscount />} />
                         <Route path="/customFrames" element={<CustomFrames />} />
                         <Route path="/main_CompanyProfile" element={<Main_CompanyProfile />} />
-                        <Route path="/mypage/retouch" element={<MyRetouchList />} />
-                        <Route path="/mypage" element={<MemberHome />} />
                         <Route path="/guestOrderSearch" element={<GuestOrderSearch />} />
                         <Route path="/link-social" element={<LinkSocial />} />
                         <Route path="/search" element={<SearchResults />} />
@@ -576,13 +582,11 @@ function App() {
                         <Route path="/policy/privacy" element={<Privacy />} />
                         <Route path="/bizPartner" element={<Biz_PartnerMain />} />
                         <Route path="/bizPartnerApply" element={<Biz_PartnerApply />} />
-                        <Route path="/mypage/partner" element={<Member_PartnerStatus />} />
                         
-
                         {/* 어드민 */}
                         <Route path="/admin_home" element={<AdminRoute><Admin_Home /></AdminRoute>} />
                         <Route path="/admin/insert_Product" element={<AdminRoute><Insert_Product/></AdminRoute>} />
-                        <Route path="/admin/order_Status" element={<AdminRoute><Order_Status/></AdminRoute>} />   
+                        <Route path="/admin/order_Status" element={<AdminRoute><Order_Status/></AdminRoute>} />
                         <Route path="/admin/order_Detail/:itemId" element={<AdminRoute><Admin_Order_Detail/></AdminRoute>} />
                         <Route path="/admin_AdminRetouchList" element={<AdminRoute><Admin_RetouchList /></AdminRoute>} />
                         <Route path="/admin_BizPartnerList" element={<AdminRoute><Admin_BizPartnerList /></AdminRoute>} />
