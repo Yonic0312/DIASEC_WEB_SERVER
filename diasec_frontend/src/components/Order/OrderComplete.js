@@ -96,12 +96,16 @@ const OrderComplete = () => {
         }
     }, [oid, finalPrice]);
 
-    if (errorFromQuery === '1') {
+    if (errorFromQuery) {
         return (
             <div className="w-full min-h-[600px] flex flex-col items-center justify-center px-4 py-10">
                 <p className="text-lg font-bold text-red-600">결제가 완료되지 않았습니다.</p>
-                <button type="button" className="mt-4 mx-4 py-2 bg-black text-white rounded-md" onClick={() => navigate('/')}>
-                    메인으로
+                <button
+                    type="button"
+                    className="mt-4 px-4 py-2 bg-black text-white rounded-md"
+                    onClick={() => navigate(`/orderForm?paymentFail=${encodeURIComponent(errorFromQuery)}`)}
+                >
+                    주문서로 돌아가기
                 </button>
             </div>
         );
