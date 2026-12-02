@@ -1,5 +1,9 @@
 package com.diasec.diasec_backend.controller;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+import java.util.Locale;
 import java.util.Map;
 
 import org.springframework.http.MediaType;
@@ -10,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.diasec.diasec_backend.config.NicepayProperties;
 import com.diasec.diasec_backend.service.OrderService;
 
 import lombok.RequiredArgsConstructor;
@@ -24,6 +29,7 @@ import lombok.RequiredArgsConstructor;
 public class NicepayWebhookController {
 
     private final OrderService orderService;
+    private final NicepayProperties nicepayProperties;
 
     @GetMapping("/check")
     public ResponseEntity<String> check() {
@@ -68,17 +74,16 @@ public class NicepayWebhookController {
             System.out.println("[VBANK] signature=" + signature);
             System.out.println("====================================\n");
 
-            // 3) signature 검증(TODO: nicepay signature 검증 로직 추가 권장)
-            
-            // 4) oid 조회 + 상태 업데이트
+            String amountText = amountNum == null ? "" : String.valueOf(amountNum.longValue());
+            if (!verifyVbankSignature(tid, amountText, ediDate, signature)) {
+                System.out.println("[VBANK] signature mismatch. orderId=" + orderId);
+                return ResponseEntity.ok().contentType(MediaType.TEXT_HTML).body("OK");
+            }
+
             Long oid = orderService.getOidByNicepayOrderId(orderId);
             System.out.println("[VBANK] matched oid=" + oid);
-            
-            if (oid != null) {
-                System.out.println("[VBANK] updating order_items -> 결제완료");
-                orderService.markOrderPaid(oid);
 
-                // 가상결제 입금 확인 알림 SMS
+            if (oid != null && orderService.confirmVbankDeposit(oid, amount, tid)) {
                 orderService.sendAdminOrderPaidSms(oid, "가상계좌입금확인");
             }
 
@@ -102,5 +107,22 @@ public class NicepayWebhookController {
         // 카드 결제는 returnUrl에서 이미 처리됨 — 로그만 남기고 OK 반환
         System.out.println("[CARD WEBHOOK] received (no-op): " + payload);
         return ResponseEntity.ok().contentType(MediaType.TEXT_HTML).body("OK");
+    }
+
+    private boolean verifyVbankSignature(String tid, String amountText, String ediDate, String signature) {
+        if (tid == null || amountText == null || ediDate == null || signature == null) return false;
+        String secret = nicepayProperties.getSecretKey();
+        if (secret == null || secret.isBlank()) return false;
+
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] digest = md.digest((tid + amountText + ediDate + secret).getBytes(StandardCharsets.UTF_8));
+            String expected = HexFormat.of().formatHex(digest);
+            byte[] expectedBytes = expected.getBytes(StandardCharsets.UTF_8);
+            byte[] actualBytes = signature.trim().toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8);
+            return MessageDigest.isEqual(expectedBytes, actualBytes);
+        } catch (Exception e) {
+            return false;
+        }
     }
 }

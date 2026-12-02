@@ -54,6 +54,11 @@ public interface OrderMapper {
 
     // order_items 아이템 목록 가져오기 (orders에 들어갈)
     List<OrderItemsVo> selectOrderItems(Long oid);
+
+    // 가상계좌 입금대기일 때만 바꾸기
+    int markVbankDepositPaid(@Param("oid") Long oid);
+
+    void updateOrderPaidMeta(@Param("oid") Long oid);
  
     // 주문 취소
     void cancelAllOrderItems(@Param("oid") Long oid);

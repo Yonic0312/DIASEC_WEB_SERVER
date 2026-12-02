@@ -603,6 +603,21 @@ public class OrderService {
         orderMapper.updateOrderItemsStatus(oid, "결제완료");
     }
 
+    public boolean confirmVbankDeposit(Long oid, int amount, String tid) {
+        if (oid == null || tid == null || tid.isBlank()) return false;
+
+        OrderVo order = orderMapper.selectOrderByOid(oid);
+        if (order == null) return false;
+        if (order.getFinalPrice() != amount) return false;
+        if (order.getNicepayTid() == null || !order.getNicepayTid().equals(tid)) return false;
+
+        int updated = orderMapper.markVbankDepositPaid(oid);
+        if (updated <= 0) return false;
+
+        orderMapper.updateOrderPaidMeta(oid);
+        return true;
+    }
+
     public void sendVbankAccountSms(OrderVo order) {
         if (order == null || order.getOrdererPhone() == null || order.getOrdererPhone().isBlank()) {
             return;

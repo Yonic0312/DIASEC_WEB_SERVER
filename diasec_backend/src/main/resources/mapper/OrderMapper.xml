@@ -231,6 +231,20 @@
         WHERE oid = #{oid}
     </update>
 
+    <update id="markVbankDepositPaid">
+        UPDATE order_items
+        SET order_status = '결제완료'
+        WHERE oid = #{oid}
+            AND order_status = '입금대기'
+    </update>
+
+    <update id="updateOrderPaidMeta">
+        UPDATE orders
+        SET paid_at = NOW(),
+            webhook_last_status = 'paid'
+        WHERE oid = #{oid}
+    </update>
+
     <!-- 주문 반품 처리 -->
     <update id="updateClaimInfo" parameterType="OrderItemsVo">
         UPDATE order_items
