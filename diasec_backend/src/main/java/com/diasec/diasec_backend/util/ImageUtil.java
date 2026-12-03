@@ -34,7 +34,8 @@ public class ImageUtil {
         // 파일명 안전하게 처리 (공백 => 언더스코어, 특수문자 제거)
         String safeFilename = originalFilename
             .replaceAll(" ", "_")
-            .replaceAll("[^a-zA-Z0-9가-힣._-]","");
+            .replaceAll("[^a-zA-Z0-9가-힣._-]","")
+            .replace("..", "");
         
         // UUID 추가
         String finalFilename = UUID.randomUUID() + "_" + safeFilename;
@@ -102,11 +103,8 @@ public class ImageUtil {
     public void deleteImage(String url) {
         try {
             // URL에서 실제 파일 경로 추출
-            String relativePath = url.replace(accessUrl, "");
-            String fullPath = uploadDir + relativePath;
-
-            File file = new File(fullPath);
-            if (file.exists()) {
+            File file = resolveUploadFile(url);
+            if (file != null && file.isFile()) {
                 file.delete();
             }
         } catch (Exception e) {
@@ -128,6 +126,9 @@ public class ImageUtil {
         }
 
         String filename = tmpUrl.substring(tmpPrefix.length());
+        if (filename.contains("..") || filename.contains("/") || filename.contains("\\")) {
+            throw new IOException("잘못된 파일 경로입니다.");
+        }
         Path src = Paths.get(uploadDir, "tmp", "customFrames", filename);
         Path dstDir = Paths.get(uploadDir, "customFrames");
         Files.createDirectories(dstDir);
