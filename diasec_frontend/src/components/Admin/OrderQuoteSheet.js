@@ -163,7 +163,7 @@ const koreanWon = (amount) => {
             const digit = Number(padded[i]);
             if (!digit) continue;
             const unit = small[3 - i];
-            part += `${digit === 1 && unit ? '' : digits[digit]}${unit}`;
+            part += `${digit === 1 && unit === '십' ? '' : digits[digit]}${unit}`;
         }
         if (part) result += `${part}${big[groups.length - 1 - index]}`;
     });
