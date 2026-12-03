@@ -279,12 +279,6 @@ public class OrderService {
         return orderMapper.updateOrderShippingInfo(patch) > 0;
     }
 
-    // 주문 취소
-    @Transactional
-    public void cancelAllOrderItems(Long oid) {
-        orderMapper.cancelAllOrderItems(oid);
-    }
-
     // 주문 취소 요청 — 가상계좌 입금완료 시 환불계좌 저장 후 취소요청
     public Map<String, Object> requestCancelOrder(
             Long oid, String bankName, String accountNumber, String accountHolder) {

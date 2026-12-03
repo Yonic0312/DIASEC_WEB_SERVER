@@ -68,14 +68,6 @@ public class MemberService {
         memberMapper.updateMember(member);
     }
 
-    public boolean login(String id, String rawPassword) {
-        MemberVo member = memberMapper.selectMemberById(id);
-        if (member == null) {
-            return false;
-        } 
-        return passwordEncoder.matches(rawPassword, member.getPassword()); // true면 로그인 성공
-    }
-
     public MemberVo selectMemberByNameAndEmail(MemberVo member) {
         return memberMapper.selectMemberByNameAndEmail(member);
     }
@@ -103,14 +95,6 @@ public class MemberService {
         return user;   
     }
 
-    public String getRoleByEmailAndProvider(String email, String provider) {
-        return memberMapper.getRoleByEmailAndProvider(email, provider);
-    }
-
-    public MemberVo findByEmailAndProvider(String email, String provider) {
-        return memberMapper.findByEmailAndProvider(email, provider);
-    }
-
     // 회원탈퇴
     @Transactional
     public void deleteMember(String id) {
@@ -131,28 +115,6 @@ public class MemberService {
         // credit_history 테이블 정보 삭제
         creditMapper.deleteCreditById(id);
     }   
-
-    // 카카오 로그인
-    public void processOAuthLogin(String email, String nickname, String provider) {
-        MemberVo existingUser = memberMapper.findByEmailAndProvider(email, provider);
-        if (existingUser == null) {
-            MemberVo newUser = new MemberVo();
-
-            String generatedId = provider + "_" + UUID.randomUUID().toString ().substring(0, 8);
-            String defaultName = provider.equals("kakao") ? "카카오 사용자" : 
-                                 provider.equals("naver") ? "네이버 사용자" : "소셜 사용자";
-
-            newUser.setId(generatedId);
-            newUser.setPassword("SOCIAL");
-            newUser.setName(defaultName);
-            newUser.setPhone("000-0000-0000");
-            newUser.setEmail(email);
-            newUser.setNickname(nickname != null ? nickname : defaultName);
-            newUser.setProvider(provider);
-    
-            memberMapper.insertMember(newUser);
-        }
-    }
 
     // 모든 회원 목록 가져오기
     public List<MemberVo> getAllMembers() {
@@ -238,15 +200,6 @@ public class MemberService {
             throw new RuntimeException("social id 생성 실패", e);
         }
     }
-
-
-    public void linkKako(String id, String kakaoUid) {
-        memberMapper.updateKakaoUid(id, kakaoUid);
-    }
-
-    // public void linkNaver(String id, String naverUid) {
-    //     memberMapper.updateNaverUid(id, naverUid);
-    // }
 
     public int selectCreditById(String id) {
         return memberMapper.selectCreditById(id);

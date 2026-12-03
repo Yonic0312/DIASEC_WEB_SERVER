@@ -59,9 +59,6 @@ public interface OrderMapper {
     int markVbankDepositPaid(@Param("oid") Long oid);
 
     void updateOrderPaidMeta(@Param("oid") Long oid);
- 
-    // 주문 취소
-    void cancelAllOrderItems(@Param("oid") Long oid);
 
     // 주문 취소 요청 ( 결제 후 )
     void updateOrderItemsStatus(Long oid, String status);
