@@ -978,7 +978,7 @@ const OrderForm = () => {
                         await axios.post(`${API}/order/deleteList`, {
                             id: member.id,
                             cidList, 
-                    });
+                    }, {withCredentials: true});
                 } catch (deleteError) {
                     console.error("장바구니 삭제 실패:", deleteError);
                 }

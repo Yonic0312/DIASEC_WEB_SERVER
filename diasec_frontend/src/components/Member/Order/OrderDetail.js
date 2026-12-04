@@ -301,6 +301,10 @@ const OrderDetail = () => {
                 formData.append('accountHolder', accountHolder);
             }
 
+            if (!member?.id && guestPasswordFromSearch) {
+                formData.append('guestPassword', guestPasswordFromSearch);
+            }
+
             claimImages.forEach(file => formData.append('images', file));
 
             const res = await axios.post(`${API}/order/claim`, formData,{
