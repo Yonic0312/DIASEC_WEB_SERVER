@@ -37,20 +37,6 @@ public class NicepayController {
     private final MemberService memberService;
     private final OrderPriceValidator orderPriceValidator;
 
-    // 가상계좌 발급 요청
-    @PostMapping("/vbank")
-    public ResponseEntity<?> requestVBank(@RequestBody OrderVo orderVo) {
-        try {
-            Map<String, Object> result = nicepayService.requestVBank(orderVo);
-            System.out.println("nicepay result = " + result);
-
-            return ResponseEntity.ok(Map.of("success", true, "result", result));
-        } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.internalServerError().body(Map.of("success", false, "message", e.getMessage()));
-        }
-    }
-
     // 가상계좌 결제 준비: 주문 데이터 임시 저장 후 orderId 반환
     @PostMapping("/vbank/prepare")
     public ResponseEntity<?> prepareVBank(@RequestBody OrderVo orderVo) {
