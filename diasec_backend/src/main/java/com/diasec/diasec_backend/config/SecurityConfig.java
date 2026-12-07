@@ -122,10 +122,20 @@ public class SecurityConfig {
 
                 .requestMatchers(HttpMethod.POST, "/api/review/guest-eligible", "/api/review/guest-write").permitAll()
 
+                .requestMatchers(HttpMethod.PATCH, "/api/faq/view/**").permitAll()
+
                 // 5. 관리자
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                .requestMatchers("/api/product/insert", "/api/order/delete", "/api/inquiry/answer", "/api/event/insert").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/event/order").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/product/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/event/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/event/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/event/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/collections/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/collections/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/faq/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/faq/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/faq/**").hasRole("ADMIN")
+                .requestMatchers("/api/order/delete", "/api/inquiry/answer").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/review/admin/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/review/hide/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/review/delete/**").hasRole("ADMIN")
@@ -142,11 +152,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/order/**").authenticated()
                 .requestMatchers("/api/review/**").authenticated()
                 .requestMatchers("/api/wishlist/**").authenticated()
-                .requestMatchers("/api/collections/**").authenticated()
                 .requestMatchers("/api/inquiry/**").authenticated()
-                .requestMatchers("/api/faq/**").authenticated()
                 .requestMatchers("/api/notice/**").hasRole("ADMIN")
-                .requestMatchers("/api/event/**").authenticated()
 
                 // 4. 나머지
                 .anyRequest().authenticated()
