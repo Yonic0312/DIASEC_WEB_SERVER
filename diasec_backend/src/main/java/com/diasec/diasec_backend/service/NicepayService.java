@@ -22,6 +22,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.dao.DuplicateKeyException;
 
 import com.diasec.diasec_backend.config.NicepayProperties;
 import com.diasec.diasec_backend.util.ImageUtil;
@@ -266,7 +267,7 @@ public class NicepayService {
             if (oid != null) {
                 return frontendUrl + "/orderComplete?oid=" + oid;
             }
-            return orderFormFailRedirect("card");
+            return cancelApprovedAndFail(tid, orderId, amount);
         }
         draft.setPaymentMethod("카드결제");
         draft.setNicepayTid(tid);
@@ -276,26 +277,10 @@ public class NicepayService {
             draft.getItems().forEach(item -> item.setOrderStatus("결제완료"));
         }
 
-        // 결제 성공 시점: 맞춤액자 tmp URL -> final URL로 커밋
-        if (draft.getItems() != null) {
-            for (var item : draft.getItems()) {
-                if ("customFrames".equals(item.getCategory())) {
-                    try {
-                        String committed = imageUtil.commitTmpCustomFrameUrl(item.getThumbnail());
-                        if (committed == null || committed.isBlank()) {
-                            return frontendUrl + "/orderComplete?error=customframes_image_commit_failed";
-                        }
-                        item.setThumbnail(committed);
-                    } catch (Exception e) {
-                        return frontendUrl + "/orderComplete?error=customframes_image_commit_failed";
-                    }
-                }
-            }
-        } 
-
-        // 비회원 주문조회 비밀번호가 평문 상태로 저장되지 않도록 보정
-        encodeGuestPasswordIfNeeded(draft);
-        orderService.insertOrder(draft);
+        String failed = saveOrderAfterApproval(draft, orderId, tid, amount);
+        if (failed != null) {
+            return failed;
+        }
         clearOrderedCartItems(draft);
 
         // 카드 결제 완료 알림 SMS
@@ -355,7 +340,7 @@ public class NicepayService {
             if (oid != null) {
                 return frontendUrl + "/orderComplete?oid=" + oid;
             }
-            return orderFormFailRedirect("vbank");
+            return cancelApprovedAndFail(tid, orderId, amount);
         }
     
         draft.setPaymentMethod("가상계좌");
@@ -377,31 +362,60 @@ public class NicepayService {
             draft.getItems().forEach(item -> item.setOrderStatus("입금대기"));
         }
 
-        // 결제 성공 시점: 맞춤액자 tmp URL -> final URL로 커밋
-        if (draft.getItems() != null) {
-            for (var item: draft.getItems()) {
-                if ("customFrames".equals(item.getCategory())) {
-                    try {
-                        String committed = imageUtil.commitTmpCustomFrameUrl(item.getThumbnail());
-                        if (committed == null || committed.isBlank()) {
-                            return frontendUrl + "/orderComplete?error=customframes_image_commit_failed";
-                        }
-                        item.setThumbnail(committed);
-                    } catch (Exception e) {
-                        return frontendUrl + "/orderComplete?error=customframes_image_commit_failed";
-                    }
-                }
-            }
+        String failed = saveOrderAfterApproval(draft, orderId, tid, amount);
+        if (failed != null) {
+            return failed;
         }
-        
-        // 비회원 주문조회 비밀번호가 평문 상태로 저장되지 않도록 보정
-        encodeGuestPasswordIfNeeded(draft);
-        orderService.insertOrder(draft);
         clearOrderedCartItems(draft);
         orderService.sendVbankAccountSms(draft);
 
         removeDraft(orderId);
         return frontendUrl + "/orderComplete?oid=" + draft.getOid();
+    }
+
+    private String saveOrderAfterApproval(OrderVo draft, String orderId, String tid, int amount) {
+        try {
+            if (draft.getItems() != null) {
+                for (var item : draft.getItems()) {
+                    if (!"customFrames".equals(item.getCategory())) continue;
+                    String committed = imageUtil.commitTmpCustomFrameUrl(item.getThumbnail());
+                    if (committed == null || committed.isBlank()) {
+                        throw new IllegalStateException("맞춤액자 이미지 이동 실패");
+                    }
+                    item.setThumbnail(committed);
+                }
+            }
+            encodeGuestPasswordIfNeeded(draft);
+            orderService.insertOrder(draft);
+            return null;
+        } catch (DuplicateKeyException e) {
+            Long oid = getOidByNicepayOrderIdWithRetry(orderId);
+            if (oid != null) {
+                return frontendUrl + "/orderComplete?oid=" + oid;
+            }
+            return cancelApprovedAndFail(tid, orderId, amount);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return cancelApprovedAndFail(tid, orderId, amount);
+        }
+    }
+
+    private String cancelApprovedAndFail(String tid, String orderId, int amount) {
+        String cancelOrderId = orderId + "-cancel";
+        if (cancelOrderId.length() > 64) {
+            cancelOrderId = cancelOrderId.substring(0, 64);
+        }
+        Map<String, Object> res = cancelPayment(
+            tid, "주문 저장 실패", cancelOrderId, amount, null, null, null);
+        String rc = res != null && res.get("resultCode") != null
+            ? String.valueOf(res.get("resultCode")) : "";
+        if (!"0000".equals(rc)) {
+            System.err.println("[NICEPAY] 주문 저장 실패 후 PG 취소 실패. tid=" + tid
+                + ", orderId=" + orderId
+                + ", resultCode=" + rc
+                + ",resultMsg=" + (res != null ? res.get("resultMsg") : ""));
+        }
+        return frontendUrl + "/orderComplete?error=order_save_failed";
     }
 
     /**
