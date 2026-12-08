@@ -34,6 +34,7 @@ public class AdminOrderService {
     private final CreditService creditService;
     private final NicepayService nicepayService;
     private final SolapiService solapiService;
+    private final ProductService productService;
     
     // 상태별 주문 리스트 조회
     public List<OrderItemsVo> getOrderItemsByStatus(String status, String startDate, String endDate, String keyword, String category) {
@@ -224,13 +225,15 @@ public class AdminOrderService {
 
     @Transactional
     public Map<String, Object> updateStatusWithSideEffects(Long itemId, String newStatus, String id, int usedCredit, Long oid) {
-        
         return updateStatusWithSideEffects(itemId, newStatus, id, usedCredit, oid, false);
     }
 
     @Transactional
     public Map<String, Object> updateStatusWithSideEffects(
             Long itemId, String newStatus, String id, int usedCredit, Long oid, boolean skipPgRefund) {
+
+        OrderItemsVo currentItem = orderMapper.selectOrderItemById(itemId);
+        String previousStatus = currentItem == null ? null : currentItem.getOrderStatus();
         
         // 목록(order_Status): PG 환불 수행 / 상세(Order_Detail): skipPgRefund=true 로 생략
         if (("환불완료".equals(newStatus) || "취소".equals(newStatus))
@@ -243,6 +246,13 @@ public class AdminOrderService {
 
         boolean success = updateOrderItemStatus(itemId, newStatus);
         if (!success) return Map.of("success", false);
+
+        if (("취소".equals(newStatus) || "환불완료".equals(newStatus))
+                && currentItem != null
+                && !"취소".equals(previousStatus)
+                && !"환불완료".equals(previousStatus)) {
+            productService.decreaseProductSales(currentItem.getPid(), currentItem.getQuantity());
+        }
 
         int deletedCustomFrameOriginal = 0;
 

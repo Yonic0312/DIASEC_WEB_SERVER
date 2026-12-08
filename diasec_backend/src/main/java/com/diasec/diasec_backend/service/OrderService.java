@@ -220,6 +220,9 @@ public class OrderService {
 
     public OrderVo selectOrderByOid(Long oid) {
         OrderVo order = orderMapper.selectOrderByOid(oid);
+        if (order == null) {
+            return null;
+        }
         List<OrderItemsVo> items = orderMapper.selectOrderItems(oid);
 
         for (OrderItemsVo item : items) {
