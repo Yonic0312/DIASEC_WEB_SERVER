@@ -455,7 +455,7 @@ public class OrderService {
 
         orderMapper.updateFileStatusLatest(itemId, "RETOUCH_PREVIEW", "APPROVED", null);
 
-        // 30일 뒤에 자동 삭제
+        // 7일 뒤에 자동 삭제
         orderMapper.scheduleRetouchPreviewDelete(itemId);
     }
 
@@ -519,7 +519,7 @@ public class OrderService {
         orderMapper.softDeleteLatestFile(itemId, "RETOUCH_PREVIEW");
     }
 
-    // 30일 지나면 보정 이미지 자동 삭제
+    // 7일 지나면 보정 이미지 자동 삭제
     @Scheduled(fixedDelay = 60_000)
     // @Scheduled(cron = "0 0 3 * * *") // 매일 새벽 3시
     public void cleanupApprovedRetouchPreviews() {
@@ -538,7 +538,7 @@ public class OrderService {
         }
     }
 
-    // 맞춤액자: 배송완료 후 30일 경과한 150px 썸네일 자동 삭제
+    // 맞춤액자: 배송완료 후 7일 경과한 150px 썸네일 자동 삭제
     @Scheduled(cron = "0 0 4 * * *")
     @Transactional
     public void cleanupCustomFramePreviewThumbnails() {
