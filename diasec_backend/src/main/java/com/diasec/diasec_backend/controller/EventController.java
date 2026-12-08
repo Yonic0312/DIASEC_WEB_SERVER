@@ -74,6 +74,9 @@ public class EventController {
 
         // 기존 이벤트 정보 가져오기
         EventVo existingEvent = eventService.getEventById(event.getEventId());
+        if (existingEvent == null) {
+            return;
+        }
 
         // 썸네일 변경이 있으면 기존 이미지 삭제 후 새로 저장
         if (thumbnail != null && !thumbnail.isEmpty()) {
@@ -105,6 +108,9 @@ public class EventController {
     @DeleteMapping("/delete/{id}")
     public void deleteEvent(@PathVariable("id") int eventId) {
         EventVo existingEvent = eventService.getEventById(eventId);
+        if (existingEvent == null) {
+            return;
+        }
 
         imageUtil.deleteImage(existingEvent.getThumbnailUrl());
         imageUtil.deleteImage(existingEvent.getDetailImageUrl());
