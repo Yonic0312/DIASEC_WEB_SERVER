@@ -1142,6 +1142,11 @@ const OrderForm = () => {
             toast.warn('보정 항목을 하나 이상 선택해주세요.');
             return;
         }
+
+        if (!retouchDraft.note?.trim()) {
+            toast.warn("요청사항을 입력해주세요.");
+            return;
+        }
     
         setItems((prev) =>
             prev.map((it, idx) => {

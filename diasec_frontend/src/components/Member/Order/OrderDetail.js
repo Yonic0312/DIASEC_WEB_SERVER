@@ -214,6 +214,11 @@ const OrderDetail = () => {
             return;
         }
 
+        if (!retouchDraft.note?.trim()) {
+            toast.warn("요청사항을 입력해주세요.");
+            return;
+        }
+
         try {
             const payload = {
                 itemId: retouchTargetItemId,
