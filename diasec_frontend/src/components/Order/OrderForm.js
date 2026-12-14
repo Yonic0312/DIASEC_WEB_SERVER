@@ -1795,8 +1795,8 @@ const OrderForm = () => {
                     text-[13px] md:text-base">
                     {/* 내부 값은 '카드결제' 유지 (결제 분기·저장 필드와 동일). 표시만 카드+간편결제 안내 */}
                     {[
-                        { value: '가상계좌', label: '가상계좌' },
                         { value: '카드결제', label: '카드·간편결제' },
+                        { value: '가상계좌', label: '가상계좌' },
                     ].map(({ value, label }) => (
                     <button
                         key={value}

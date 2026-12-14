@@ -74,7 +74,7 @@ const Admin_InquiryList = () => {
         const [answerStatus, setAnswerStatus] = useState('');
 
     const filteredInquiries = inquiries.filter(inq => {
-        const keywordMatch = inq.title.includes(searchKeyword) || inq.content.includes(searchKeyword) || inq.id.includes(searchKeyword);
+        const keywordMatch = inq.title.includes(searchKeyword) || inq.content.includes(searchKeyword) || (inq.memberName || inq.id || '').includes(searchKeyword);
         const categoryMatch = selectedCategory ? inq.category === selectedCategory : true;
         const answerMatch = 
         answerStatus === 'answered' ? !!inq.answer :
@@ -215,7 +215,7 @@ const Admin_InquiryList = () => {
                                 <div className="space-y-1 text-sm">
                                     <p><span className="font-semibold text-gray-800">제목:</span> {inq.title}</p>
                                     <div className="text-sm text-gray-500 space-y-1 mt-1">
-                                        <p><span className="font-semibold">작성자:</span> {inq.id}</p>
+                                        <p><span className="font-semibold">작성자:</span> {inq.memberName || inq.id}</p>
                                         <p><span className="font-semibold">문의 유형:</span> {categoryMap[inq.category] || inq.category}</p>
                                         <p><span className="font-semibold">작성일:</span> {inq.createdAt?.slice(0, 16)}</p>
                                     </div>
