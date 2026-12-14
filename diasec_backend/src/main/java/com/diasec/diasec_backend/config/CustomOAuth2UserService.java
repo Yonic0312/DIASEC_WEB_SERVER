@@ -128,6 +128,7 @@ public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2Authentic
 
         System.out.println("[OAUTH] => RETURN linked user (no linking needed)");
         System.out.println("================== [OAUTH] loadUser END ==================\n");
+        memberService.updateLastLogin(linked.getId());
         return new DefaultOAuth2User(
             Collections.singleton(new SimpleGrantedAuthority("ROLE_" + linked.getRole())),
             userAttributes,
@@ -194,6 +195,9 @@ public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2Authentic
     System.out.println("[OAUTH] => RETURN new social user role=" + role);
     System.out.println("================== [OAUTH] loadUser END ==================\n");
 
+    if (created != null) {
+        memberService.updateLastLogin(created.getId());
+    }
     return new DefaultOAuth2User(
         Collections.singleton(new SimpleGrantedAuthority("ROLE_" + role)),
         userAttributes,
