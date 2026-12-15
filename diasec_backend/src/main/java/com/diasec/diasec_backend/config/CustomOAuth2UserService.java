@@ -95,6 +95,21 @@ public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2Authentic
 
             userAttributes = response;
 
+        } else if ("google".equals(provider)) {
+            providerUid = String.valueOf(attributes.get("sub"));
+            email = (String) attributes.get("email");
+            nickname = (String) attributes.get("name");
+            if (nickname == null || nickname.isBlank()) {
+                nickname = email;
+            }
+        
+            Map<String, Object> googleAttr = new java.util.HashMap<>();
+            googleAttr.put("nickname", nickname);
+            googleAttr.put("email", email);
+            googleAttr.put("provider", provider);
+            googleAttr.put("providerUid", providerUid);
+            userAttributes = googleAttr;
+
         } else {
             System.out.println("[OAUTH] UNSUPPORTED provider=" + provider);
             throw new OAuth2AuthenticationException("UNSUPPORTED_PROVIDER");

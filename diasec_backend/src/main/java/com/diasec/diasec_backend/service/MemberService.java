@@ -134,6 +134,10 @@ public class MemberService {
         memberMapper.updateNaverUid(id, naverUid);
     }
 
+    public void linkGoogle(String id, String googleUid) {
+        memberMapper.updateGoogleUid(id, googleUid);
+    }
+
     public MemberVo selectMemberByEmail(String email) {
         return memberMapper.selectMemberByEmail(email);
     }
@@ -141,6 +145,7 @@ public class MemberService {
     public MemberVo findByProviderUid(String provider, String providerUid) {
         if ("kakao".equals(provider)) return memberMapper.selectByKakaoUid(providerUid);
         if ("naver".equals(provider)) return memberMapper.selectByNaverUid(providerUid);
+        if ("google".equals(provider)) return memberMapper.selectByGoogleUid(providerUid);
         return null;
     }
 
@@ -172,6 +177,7 @@ public class MemberService {
         // UID 저장
         if ("kakao".equals(provider)) vo.setKakao_uid(providerUid);
         if ("naver".equals(provider)) vo.setNaver_uid(providerUid);
+        if ("google".equals(provider)) vo.setGoogle_uid(providerUid);
 
         memberMapper.insertSocialMember(vo);
 
@@ -185,7 +191,7 @@ public class MemberService {
 
     private String generateSocialId(String provider, String providerUid) {
         // n + 15자리 해시 = 총 16자리
-        String prefix = "kakao".equals(provider) ? "k" : "n";
+        String prefix = "kakao".equals(provider) ? "k" : "google".equals(provider) ? "g" : "n";
         String source = provider + ":" + providerUid;
 
         try {

@@ -7,6 +7,7 @@ import { AiFillEye, AiFillEyeInvisible } from 'react-icons/ai';
 
 import btn_kakao from '../../assets/btn_kakao.png';
 import btn_naver from '../../assets/btn_naver.png';
+import btn_google from '../../assets/btn_google.png';
 
 // ✅ CORS 세션 유지 위해 기본 설정 추가
 axios.defaults.withCredentials = true;
@@ -256,6 +257,16 @@ const Login = () => {
                             onClick={() => handleSocialLogin("naver")}
                             >
                             <img src={btn_naver} className="w-full h-full rounded-full" alt="네이버 로그인" />
+                        </button>
+
+                        <button
+                            type="button"
+                            className="
+                                sm:w-[40px] w-[34px]
+                                sm:h-[40px] h-[34px]"
+                            onClick={() => handleSocialLogin("google")}
+                        >
+                            <img src={btn_google} className="w-full h-full rounded-full" alt="구글 로그인" />
                         </button>
                     </div>
 

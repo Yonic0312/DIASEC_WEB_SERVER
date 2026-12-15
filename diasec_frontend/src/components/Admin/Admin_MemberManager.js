@@ -183,13 +183,16 @@ const Admin_MemberManager = () => {
         const loginDate = new Date(String(value).replace(' ', 'T'));
         if (Number.isNaN(loginDate.getTime())) return '-';
 
-        const today = new Date();
-        const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-        const startOfLogin = new Date(loginDate.getFullYear(), loginDate.getMonth(), loginDate.getDate());
-        const diffDays = Math.round((startOfToday - startOfLogin) / (1000 * 60 * 60 * 24));
+        const diffMs = Date.now() - loginDate.getTime();
+        if (diffMs < 60 * 1000) return '방금';
 
-        if (diffDays <= 0) return '오늘';
-        return `${diffDays}일 전`
+        const diffMinutes = Math.floor(diffMs / (60 * 1000));
+        const diffHours = Math.floor(diffMs / (60 * 60 * 1000));
+        const diffDays = Math.floor(diffMs / (24 * 60 * 60 * 1000));
+
+        if (diffDays >= 1) return `${diffDays}일 전`;
+        if (diffHours >= 1) return `${diffHours}시간 전`;
+        return `${diffMinutes}분 전`;
     }
 
     return(

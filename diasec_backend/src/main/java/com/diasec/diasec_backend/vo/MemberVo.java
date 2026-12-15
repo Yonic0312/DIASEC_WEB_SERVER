@@ -35,6 +35,9 @@ public class MemberVo {
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String naver_uid;
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String google_uid;
+
     // 업체 파트너 신청
     private String partnerStatus;
     private String partnerGrade;

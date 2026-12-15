@@ -92,12 +92,22 @@
         WHERE id = #{id}
     </update>
 
+    <update id="updateGoogleUid">
+        UPDATE member
+        SET google_uid = #{googleUid}
+        WHERE id = #{id}
+    </update>
+
     <select id="selectByKakaoUid" resultType="com.diasec.diasec_backend.vo.MemberVo">
         SELECT * FROM member WHERE kakao_uid = #{kakaoUid}
     </select>
 
     <select id="selectByNaverUid" resultType="com.diasec.diasec_backend.vo.MemberVo">
         SELECT * FROM member WHERE naver_uid = #{naverUid}
+    </select>
+
+    <select id="selectByGoogleUid" resultType="com.diasec.diasec_backend.vo.MemberVo">
+        SELECT * FROM member WHERE google_uid = #{googleUid}
     </select>
 
     <select id="selectWebMemberByEmail" resultType="com.diasec.diasec_backend.vo.MemberVo">
@@ -107,10 +117,10 @@
     <insert id="insertSocialMember" parameterType="com.diasec.diasec_backend.vo.MemberVo">
         INSERT INTO member (
             id, password, name, phone, email, nickname, provider, role, smsAgree, emailAgree,
-            kakao_uid, naver_uid
+            kakao_uid, naver_uid, google_uid
         ) 
         VALUES (
-            #{id}, #{password}, #{name}, #{phone}, #{email}, #{nickname}, #{provider}, #{role}, #{smsAgree}, #{emailAgree}, #{kakao_uid}, #{naver_uid}
+            #{id}, #{password}, #{name}, #{phone}, #{email}, #{nickname}, #{provider}, #{role}, #{smsAgree}, #{emailAgree}, #{kakao_uid}, #{naver_uid}, #{google_uid}
         )
     </insert>
 

@@ -29,6 +29,14 @@ const Footer = () => {
                         블로그
                     </a>
                     |
+                    <a
+                        href="https://www.instagram.com/diasec.co.kr/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                      인스타그램  
+                    </a>
+                    |
                     <button
                         onClick={() => navigate('/supportMain')}
                     >

@@ -393,6 +393,8 @@ public class MemberController {
             memberService.linkKakao(member.getId(), providerUid);
         } else if ("naver".equals(provider)) {
             memberService.linkNaver(member.getId(), providerUid);
+        } else if ("google".equals(provider)) {
+            memberService.linkGoogle(member.getId(), providerUid);
         } else {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "지원하지 않는 provider");
         }

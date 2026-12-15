@@ -42,6 +42,7 @@ public interface MemberMapper {
 
     MemberVo selectByKakaoUid(String kakaoUid);
     MemberVo selectByNaverUid(String naverUid);
+    MemberVo selectByGoogleUid(String googleUid);
 
     MemberVo selectWebMemberByEmail(String email);
     // MemberVo selectMemberByEmail(String email);
@@ -50,6 +51,7 @@ public interface MemberMapper {
 
     int updateKakaoUid(@Param("id") String id, @Param("kakaoUid") String kakaoUid);
     int updateNaverUid(@Param("id") String id, @Param("naverUid") String naverUid);
+    int updateGoogleUid(@Param("id") String id, @Param("googleUid") String googleUid);
 
     int selectCreditById(String id);
     
