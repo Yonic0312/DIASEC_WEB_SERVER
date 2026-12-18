@@ -73,6 +73,9 @@ import Privacy from './components/Policy/Privacy';
 import Biz_PartnerMain from './components/Biz/Biz_PartnerMain';
 import Biz_PartnerApply from './components/Biz/Biz_PartnerApply';
 import Member_PartnerStatus from './components/Member/Member_PartnerStatus';
+import ArtistPage from './components/Main/ArtistPage';
+import ArtistDetail from './components/Main/ArtistDetail';
+
 import Admin_BizPartnerList from './components/Admin/Admin_BizPartnerList';
 import Admin_BizPartnerView from './components/Admin/Admin_BizPartnerView';
 
@@ -582,6 +585,8 @@ function App() {
                         <Route path="/policy/privacy" element={<Privacy />} />
                         <Route path="/bizPartner" element={<Biz_PartnerMain />} />
                         <Route path="/bizPartnerApply" element={<Biz_PartnerApply />} />
+                        <Route path="/artist" element={<AdminRoute><ArtistPage /></AdminRoute>} />
+                        <Route path="/artist/:id" element={<AdminRoute><ArtistDetail /></AdminRoute>} />
                         
                         {/* 어드민 */}
                         <Route path="/admin_home" element={<AdminRoute><Admin_Home /></AdminRoute>} />

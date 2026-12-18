@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
-import { useEffect, useState, useMemo, useRef } from 'react'
+import { useContext, useEffect, useState, useMemo, useRef } from 'react'
+import { MemberContext } from '../../context/MemberContext';
 import axios from 'axios';
 import HeaderSearch from './HeaderSearch';
 
@@ -21,21 +22,29 @@ import custom10 from '../../assets/dropDownMenu/customFrame/c10.jpg';
 const Header_Menu = () => {
     const API = process.env.REACT_APP_API_BASE;
     const navigate = useNavigate();
+    const { member } = useContext(MemberContext);
+    const isAdmin = member?.role === 'ADMIN';
 
     const [hovered, setHovered] = useState(null); // 드롭다운 상태 (PC)
     const [bubbleHidden, setBubbleHidden] = useState(false);
 
     // 메뉴 정의 (상단 탭)
-    const mainMenus =  useMemo(() => ([
-        { key : 'diasec',            label: 'ONLY 디아섹',       link:'/main_CompanyProfile'},
-        { key : 'customFrame',       label: '맞춤액자',  link: '/customFrames' },
-        { key : 'masterPiece',       label: '명화',         link:'/main_Items?type=masterPiece' },
-        { key : 'koreanPainting',       label: '동양화',         link:'/main_Items?type=koreanPainting' },
-        { key : 'photoIllustration', label: '사진 / 일러스트',     link:'/main_Items?type=photoIllustration' },
-        { key : 'fengShui',          label: '풍수그림',           link:'/main_Items?type=fengShui'},
-        { key:'discount',              label:'대량주문할인',                  link: '/bulkOrderDiscount' },
-        { key : 'event',             label: '이벤트',             link: '/mainEvent'},
-    ]), []);
+    const mainMenus =  useMemo(() => {
+        const menus = [
+            { key : 'diasec',            label: 'ONLY 디아섹',       link:'/main_CompanyProfile'},
+            { key : 'customFrame',       label: '맞춤액자',  link: '/customFrames' },
+            { key : 'masterPiece',       label: '명화',         link:'/main_Items?type=masterPiece' },
+            { key : 'koreanPainting',       label: '동양화',         link:'/main_Items?type=koreanPainting' },
+            { key : 'photoIllustration', label: '사진 / 일러스트',     link:'/main_Items?type=photoIllustration' },
+            { key : 'fengShui',          label: '풍수그림',           link:'/main_Items?type=fengShui'},
+            { key:'discount',              label:'대량주문할인',                  link: '/bulkOrderDiscount' },
+            { key : 'event',             label: '이벤트',             link: '/mainEvent'},
+        ];
+        if (isAdmin) {
+            menus.push({ key : 'artist', label: '작가', link: '/artist' });
+        }
+        return menus;
+    }, [isAdmin]);
 
     // 드롭메뉴 사용하는지?
     const categories = useMemo(

@@ -28,17 +28,25 @@ const Header = () => {
     };
 
     // 모바일 메뉴 정의 (상단 탭)
-    const mainMenus = useMemo(() => ([
-        { key:'diasec',              label:'ONLY 디아섹',                  link: '/main_CompanyProfile' },
-        { key:'customFrame',         label:'맞춤액자',               link:'/customFrames' },
-        { key:'masterPiece',         label:'명화',                         link:'/main_Items?type=masterPiece' },
-        { key:'koreanPainting',      label:'동양화',                        link:'/main_Items?type=koreanPainting' },
-        { key:'photoIllustration',   label:'사진/일러스트',                  link:'/main_Items?type=photoIllustration' },
-        { key:'fengShui',            label:'풍수',                         link:'/main_Items?type=fengShui' },
-        { key:'event',               label:'이벤트',                        link:'/mainEvent' },
-        { key:'priceQuote',               label:'가격 알아보기',              link:'/priceQuote' },
-        { key:'discount',              label:'대량주문할인',                  link: '/bulkOrderDiscount' },
-    ]), []);
+    const isAdmin = member?.role==='ADMIN';
+
+    const mainMenus = useMemo(() => {
+        const menus = [
+            { key:'diasec',              label:'ONLY 디아섹',                  link: '/main_CompanyProfile' },
+            { key:'customFrame',         label:'맞춤액자',                      link:'/customFrames' },
+            { key:'masterPiece',         label:'명화',                         link:'/main_Items?type=masterPiece' },
+            { key:'koreanPainting',      label:'동양화',                        link:'/main_Items?type=koreanPainting' },
+            { key:'photoIllustration',   label:'사진/일러스트',                  link:'/main_Items?type=photoIllustration' },
+            { key:'fengShui',            label:'풍수',                         link:'/main_Items?type=fengShui' },
+            { key:'event',               label:'이벤트',                        link:'/mainEvent' },
+            { key:'priceQuote',          label:'가격 알아보기',                   link:'/priceQuote' },
+            { key:'discount',              label:'대량주문할인',                  link: '/bulkOrderDiscount' },
+        ];
+        if (isAdmin) {
+            menus.push({ key : 'artist', label: '작가', link: '/artist' });
+        }
+        return menus;
+    }, [isAdmin]);
 
     // PC 고객센터 드롭다운과 동일 (모바일 드로어용)
     const supportLinks = useMemo(() => ([
