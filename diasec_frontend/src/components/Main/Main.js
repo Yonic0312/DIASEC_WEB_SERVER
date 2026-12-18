@@ -51,6 +51,7 @@ const Main = () => {
     const [bestPriceMap, setBestPriceMap] = useState({});
     const [newPriceMap, setNewPriceMap] = useState({});
     const [mainHomeBlogs, setMainHomeBlogs] = useState([]);
+    const [mainInstagramReels, setMainInstagramReels] = useState([]);
     const [topFaqs, setTopFaqs] = useState([]);
     const [expandedFaqId, setExpandedFaqId] = useState(null);
     
@@ -161,17 +162,22 @@ const Main = () => {
     const filteredCategoryList = categoryList.filter(c => c.name !== 'authorCollection');
     const [reviewIndex, setReviewIndex] = useState(0); // 리뷰 슬라이드
     const [blogIndex, setBlogIndex] = useState(0);
+    const [instagramIndex, setInstagramIndex] = useState(0);
 
     const [reviewVisibleCount, setReviewVisibleCount] = useState(3);
     // 768 이하: 2개(1줄), 초과: 4 x 2줄 = 8개
     const [blogVisibleCount, setBlogVisibleCount] = useState(() =>
         (typeof window !== 'undefined' && window.innerWidth <= 768) ? 2 : 8
     );
+    const [instagramVisibleCount, setInstagramVisibleCount] = useState(() =>
+        (typeof window !== 'undefined' && window.innerWidth <= 768) ? 2 : 4
+    );
     useEffect(() => {
         const calc = () => {
             const width = window.innerWidth;
             setReviewVisibleCount(width < 768 ? 2 : 3);
             setBlogVisibleCount(width <= 768 ? 2 : 8);
+            setInstagramVisibleCount(width <= 768 ? 2 : 4);
         };
         calc();
         window.addEventListener('resize', calc);
@@ -373,6 +379,11 @@ const Main = () => {
         setBlogIndex((prev) => Math.min(prev, maxIndex));
     }, [blogVisibleCount, mainHomeBlogs.length]);
 
+    useEffect(() => {
+        const maxIndex = Math.max(0, mainInstagramReels.length - instagramVisibleCount);
+        setInstagramIndex((prev) => Math.min(prev, maxIndex));
+    }, [instagramVisibleCount, mainInstagramReels.length]);
+
     // 리뷰 상세 페이지 이미지 슬라이드
     const [selectedImageIndex, setSelectedImageIndex] = useState(0);
     const [imageZoomOpen, setImageZoomOpen] = useState(false);
@@ -454,6 +465,27 @@ const Main = () => {
 
         return () => controller.abort();
     }, [API])
+
+    // 메인 홈 인스타그램 릴스
+    useEffect(() => {
+        const controller = new AbortController();
+
+        (async () => {
+            try {
+                const data = await getData(API, '/site-setting/main-instagram', {
+                    signal: controller.signal,
+                });
+                const list = Array.isArray(data) ? data : [];
+                setMainInstagramReels(list);
+            } catch (err) {
+                if (err?.name === 'CanceledError') return;
+                console.error('메인 인스타그램 로딩 실패:', err);
+                setMainInstagramReels([]);
+            }
+        })();
+
+        return () => controller.abort();
+    }, [API]);
 
     // 공개 리뷰 전체 건수·평균 별점
     useEffect(() => {
@@ -559,6 +591,8 @@ const Main = () => {
     }, [API]);
 
     const [currentIndex, setCurrentIndex] = useState(0); // 이벤트 슬라이더
+
+    const instagramMaxIndex = Math.max(0, mainInstagramReels.length - instagramVisibleCount);
 
     const blogMaxIndex = blogVisibleCount === 8
         ? Math.max(0, Math.ceil(mainHomeBlogs.length / 8) - 1)
@@ -1281,6 +1315,86 @@ const Main = () => {
                         className="max-w-[95vw] max-h-[90vh] object-contain"
                         onClick={(e) => e.stopPropagation()}
                     />
+                </div>
+            )}
+
+            {mainInstagramReels.length > 0 && (
+                <div className="w-full mt-10 md:mt-14 break-keep">
+                    <h2 className="
+                        md:text-[30px] sm:text-[clamp(24px,3.911vw,30px)] text-[clamp(18px,3.755vw,24px)]
+                        font-bold mb-2 text-center">인스타그램</h2>
+                    <p className="
+                        md:text-base text-[clamp(11px,2.086vw,16px)]
+                        text-center text-gray-600 mb-4">
+                        디아섹의 릴스를 만나보세요.
+                    </p>
+
+                    <div className="relative overflow-hidden mt-3">
+                        <div
+                            className="flex transition-transform duration-500 ease-in-out"
+                            style={{
+                                transform: `translateX(-${instagramIndex * (100 / instagramVisibleCount)}%)`,
+                            }}
+                        >
+                            {mainInstagramReels.map((reel, i) => (
+                                <a
+                                    key={`${reel.linkUrl}-${i}`}
+                                    href={reel.linkUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={`group block flex-shrink-0 px-2 ${
+                                        instagramVisibleCount === 2 ? 'w-1/2' : 'w-1/4'
+                                    }`}
+                                >
+                                    <div className="relative overflow-hidden rounded-xl border border-gray-100 shadow-sm aspect-[9/16] bg-gray-100">
+                                        {reel.imageUrl && (
+                                            <img
+                                                src={reel.imageUrl}
+                                                alt={reel.title || '인스타그램 릴스'}
+                                                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                                            />
+                                        )}
+                                    </div>
+                                    {reel.title && (
+                                        <p className="mt-2 text-center text-[13px] text-gray-700 line-clamp-1">{reel.title}</p>
+                                    )}
+                                </a>
+                            ))}
+                        </div>
+
+                        {mainInstagramReels.length > instagramVisibleCount && (
+                            <div className="absolute top-1/2 -translate-y-1/2 w-full flex justify-between px-2 z-10 pointer-events-none">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setInstagramIndex((prev) => (prev === 0 ? instagramMaxIndex : prev - 1));
+                                    }}
+                                    className="
+                                        xl:w-10 lg:w-9 md:w-8 w-7
+                                        xl:h-10 lg:h-9 md:h-8 h-7
+                                        bg-white shadow-md rounded-full
+                                        flex justify-center items-center font-bold hover:bg-gray-100
+                                        pointer-events-auto"
+                                >
+                                    <ChevronLeft className="w-full h-full" />
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setInstagramIndex((prev) => (prev === instagramMaxIndex ? 0 : prev + 1));
+                                    }}
+                                    className="
+                                        xl:w-10 lg:w-9 md:w-8 w-7
+                                        xl:h-10 lg:h-9 md:h-8 h-7
+                                        bg-white shadow-md rounded-full
+                                        flex justify-center items-center font-bold hover:bg-gray-100
+                                        pointer-events-auto"
+                                >
+                                    <ChevronRight className="w-full h-full" />
+                                </button>
+                            </div>
+                        )}
+                    </div>
                 </div>
             )}
 

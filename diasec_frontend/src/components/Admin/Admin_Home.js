@@ -468,6 +468,7 @@ const Admin_Home = () => {
             { label: '사이트 할인율', path: '/admin_SiteDiscount' },
             { label: '판매 액자 수', path: '/admin_SoldFrames' },
             { label: '메인 홈 블로그', path: '/admin_MainBlog' },
+            { label: '메인 홈 인스타그램', path: '/admin_MainInstagram' },
         ],
         []
     );

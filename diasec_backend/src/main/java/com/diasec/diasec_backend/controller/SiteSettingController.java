@@ -10,10 +10,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.diasec.diasec_backend.service.SiteSettingService;
+import com.diasec.diasec_backend.util.ImageUtil;
 import com.diasec.diasec_backend.vo.MainBlogItemVo;
+import com.diasec.diasec_backend.vo.MainInstagramItemVo;
 
 import lombok.RequiredArgsConstructor;
 
@@ -24,6 +28,7 @@ import lombok.RequiredArgsConstructor;
 public class SiteSettingController {
     
     private final SiteSettingService siteSettingService;
+    private final ImageUtil imageUtil;
 
     // 공개: 사이트 기본 할인율
     @GetMapping("/site-setting/discount")
@@ -128,6 +133,46 @@ public class SiteSettingController {
             "success", true,
             "items", saved
         ));
+    }
+
+    /** 공개: 메인 홈 인스타그램 릴스 */
+    @GetMapping("/site-setting/main-instagram")
+    public ResponseEntity<List<MainInstagramItemVo>> getMainInstagram() {
+        return ResponseEntity.ok(siteSettingService.getMainHomeInstagram());
+    }
+
+    /** 관리자: 메인 홈 인스타그램 릴스 저장 */
+    @PostMapping("/admin/site-setting/main-instagram")
+    public ResponseEntity<Map<String, Object>> updateMainInstagram(
+        @RequestBody Map<String, List<MainInstagramItemVo>> body
+    ) {
+        List<MainInstagramItemVo> items = body != null ? body.get("items") : null;
+        List<MainInstagramItemVo> saved = siteSettingService.updateMainHomeInstagram(items);
+        return ResponseEntity.ok(Map.of(
+            "success", true,
+            "items", saved
+        ));
+    }
+
+    /** 관리자: 인스타그램 릴스 썸네일 업로드. 이전 파일은 목록 반영 후 삭제한다. */
+    @PostMapping("/admin/site-setting/main-instagram/image")
+    public ResponseEntity<String> uploadMainInstagramImage(@RequestParam("file") MultipartFile file) {
+        try {
+            String url = imageUtil.saveImage(file, "instagram");
+            return ResponseEntity.ok(url);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("이미지 업로드 실패");
+        }
+    }
+
+    /** 관리자: 목록에 들어가지 않은 인스타그램 썸네일 삭제 */
+    @PostMapping("/admin/site-setting/main-instagram/image/delete")
+    public ResponseEntity<Map<String, Object>> deleteMainInstagramImage(@RequestBody Map<String, String> body) {
+        String url = body == null ? null : body.get("url");
+        if (url != null && url.contains("/uploads/instagram/")) {
+            imageUtil.deleteImage(url);
+        }
+        return ResponseEntity.ok(Map.of("success", true));
     }
 
     // 관리자: 홈 메모 조회

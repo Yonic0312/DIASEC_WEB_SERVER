@@ -1,15 +1,19 @@
 package com.diasec.diasec_backend.service;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 
 import com.diasec.diasec_backend.dao.OrderMapper;
 import com.diasec.diasec_backend.dao.SiteSettingMapper;
+import com.diasec.diasec_backend.util.ImageUtil;
 import com.diasec.diasec_backend.vo.MainBlogItemVo;
+import com.diasec.diasec_backend.vo.MainInstagramItemVo;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -22,6 +26,7 @@ public class SiteSettingService {
     
     public static final String KEY_SITE_DISCOUNT = "site_discount_percent";
     public static final String KEY_MAIN_HOME_BLOGS = "main_home_blogs";
+    public static final String KEY_MAIN_HOME_INSTAGRAM = "main_home_instagram";
     public static final String KEY_SOLD_FRAMES_EXTRA = "sold_frames_extra";
     public static final String KEY_SOLD_FRAMES_MEMO = "sold_frames_memo";
     public static final String KEY_ADMIN_HOME_MEMO = "admin_home_memo";
@@ -32,6 +37,7 @@ public class SiteSettingService {
 
     private final SiteSettingMapper siteSettingMapper;
     private final OrderMapper orderMapper;
+    private final ImageUtil imageUtil;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public int getSiteDiscountPercent() {
@@ -147,6 +153,63 @@ public class SiteSettingService {
         return safe;
     }
 
+    public List<MainInstagramItemVo> getMainHomeInstagram() {
+        String raw = siteSettingMapper.selectValue(KEY_MAIN_HOME_INSTAGRAM);
+        if (raw == null || raw.isBlank()) {
+            return List.of();
+        }
+        try {
+            List<MainInstagramItemVo> list = objectMapper.readValue(
+                raw,
+                new TypeReference<List<MainInstagramItemVo>>() {}
+            );
+            if (list == null) return List.of();
+            return list.stream()
+                .filter(item -> item != null && isValidInstagramItem(item))
+                .toList();
+        } catch (Exception e) {
+            return List.of();
+        }
+    }
+
+    @Transactional 
+    public List<MainInstagramItemVo> updateMainHomeInstagram(List<MainInstagramItemVo> items) {
+        List<MainInstagramItemVo> previous = getMainHomeInstagram();
+        List<MainInstagramItemVo> safe = new ArrayList<>();
+        if (items != null) {
+            for (MainInstagramItemVo item : items) {
+                if (item == null) continue;
+                MainInstagramItemVo normalized = normalizeInstagramItem(item);
+                if (normalized != null) {
+                    safe.add(normalized);
+                }
+            }
+        }
+        try {
+            String json = objectMapper.writeValueAsString(safe);
+            siteSettingMapper.upsertValue(KEY_MAIN_HOME_INSTAGRAM, json);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("인스타그램 목록 저장에 실패했습니다.", e);
+        }
+        deleteRemovedInstagramImages(previous, safe);
+        return safe;
+    }
+
+    private void deleteRemovedInstagramImages(
+        List<MainInstagramItemVo> previous,
+        List<MainInstagramItemVo> saved
+    ) {
+        Set<String> kept = new HashSet<>();
+        for (MainInstagramItemVo item : saved) {
+            if (item.getImageUrl() != null) kept.add(item.getImageUrl());
+        }
+        for (MainInstagramItemVo item : previous) {
+            String url = item.getImageUrl();
+            if (url == null || !url.contains("/uploads/instagram/") || kept.contains(url)) continue;
+            imageUtil.deleteImage(url);
+        }
+    }
+
     public String getAdminHomeMemo() {
         String raw = siteSettingMapper.selectValue(KEY_ADMIN_HOME_MEMO);
         return raw == null ? "" : raw;
@@ -176,6 +239,25 @@ public class SiteSettingService {
             return null;
         }
         MainBlogItemVo vo = new MainBlogItemVo();
+        vo.setTitle(title);
+        vo.setLinkUrl(linkUrl);
+        vo.setImageUrl(imageUrl);
+        return vo;
+    }
+
+    private boolean isValidInstagramItem(MainInstagramItemVo item) {
+        return item.getLinkUrl() != null && !item.getLinkUrl().isBlank()
+            && item.getImageUrl() != null && !item.getImageUrl().isBlank();
+    }
+
+    private MainInstagramItemVo normalizeInstagramItem(MainInstagramItemVo item) {
+        String title = item.getTitle() == null ? "" : item.getTitle().trim();
+        String linkUrl = item.getLinkUrl() == null ? "" : item.getLinkUrl().trim();
+        String imageUrl = item.getImageUrl() == null ? "" : item.getImageUrl().trim();
+        if (linkUrl.isEmpty() || imageUrl.isEmpty()) {
+            return null;
+        }
+        MainInstagramItemVo vo = new MainInstagramItemVo();
         vo.setTitle(title);
         vo.setLinkUrl(linkUrl);
         vo.setImageUrl(imageUrl);

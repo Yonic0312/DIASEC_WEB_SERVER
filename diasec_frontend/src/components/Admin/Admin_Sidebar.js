@@ -172,6 +172,7 @@ const Admin_Sidebar = () => {
             <button className={menuClass(location.pathname === '/admin_SiteDiscount')} onClick={() => navigate('/admin_SiteDiscount')}>사이트 할인율 관리</button>
             <button className={menuClass(location.pathname === '/admin_SoldFrames')} onClick={() => navigate('/admin_SoldFrames')}>판매 액자 수</button>
             <button className={menuClass(location.pathname === '/admin_MainBlog')} onClick={() => navigate('/admin_MainBlog')}>메인 홈 블로그 관리</button>
+            <button className={menuClass(location.pathname === '/admin_MainInstagram')} onClick={() => navigate('/admin_MainInstagram')}>메인 홈 인스타그램 관리</button>
         </div>
     )
 }

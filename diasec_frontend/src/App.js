@@ -92,6 +92,7 @@ import Admin_EventManager from './components/Admin/Admin_EventManager'
 import Admin_SiteDiscount from './components/Admin/Admin_SiteDiscount'
 import Admin_SoldFrames from './components/Admin/Admin_SoldFrames'
 import Admin_MainBlog from './components/Admin/Admin_MainBlog'
+import Admin_MainInstagram from './components/Admin/Admin_MainInstagram'
 import Admin_RetouchList from './components/Admin/AdminRetouchList'
 import Admin_Home from './components/Admin/Admin_Home'
 import Admin_PageView from './components/Admin/Admin_PageView'
@@ -608,6 +609,7 @@ function App() {
                         <Route path="/admin_SiteDiscount" element={<AdminRoute><Admin_SiteDiscount /></AdminRoute>} />
                         <Route path="/admin_SoldFrames" element={<AdminRoute><Admin_SoldFrames /></AdminRoute>} />
                         <Route path="/admin_MainBlog" element={<AdminRoute><Admin_MainBlog /></AdminRoute>} />
+                        <Route path="/admin_MainInstagram" element={<AdminRoute><Admin_MainInstagram /></AdminRoute>} />
                         <Route path="/admin_PageView" element={<AdminRoute><Admin_PageView /></AdminRoute>} />
 
                         <Route path="*" element={<NotFound />} />
