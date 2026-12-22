@@ -10,6 +10,8 @@ const Admin_MainInstagram = () => {
     const [loading, setLoading] = useState(true);
     const [uploadingIndex, setUploadingIndex] = useState(null);
     const savedUrlsRef = useRef(new Set());
+    const itemsRef = useRef(items);
+    itemsRef.current = items;
 
     useEffect(() => {
         const controller = new AbortController();
@@ -77,7 +79,7 @@ const Admin_MainInstagram = () => {
 
     const uploadImage = async (index, file) => {
         if (!file) return;
-        const previous = items.map((item) => ({ ...item }));
+        const replacedUrl = (itemsRef.current[index]?.imageUrl || '').trim();
         const formData = new FormData();
         formData.append('file', file);
 
@@ -92,19 +94,34 @@ const Admin_MainInstagram = () => {
                 }
             );
             const imageUrl = typeof data === 'string' ? data : '';
-            const next = previous.map((item, i) => (i === index ? {...item, imageUrl } : item));
+            const next = itemsRef.current.map((item, i) =>
+                i === index ? { ...item, imageUrl } : item
+            );
             setItems(next);
-            if ((next[index].linkUrl || '').trim()) {
-                try {
+            
+            try {
+                if ((next[index].linkUrl || '').trim()) {
                     await persist(next);
-                } catch (err) {
-                    setItems(previous);
-                    await discardImage(imageUrl);
-                    throw err;
+                    toast.success('썸네일을 반영했습니다.');
+                } else {
+                    toast.success('썸네일을 올렸습니다. 링크를 입력하면 메인에 반영됩니다.');
                 }
-                toast.success('썸네일을 반영했습니다.');
-            } else {
-                toast.success('썸네일을 올렸습니다. 링크를 입력하면 메인에 반영됩니다.');
+            } catch (err) {
+                setItems(itemsRef.current.map((item, i) =>
+                    i === index ? { ...item, imageUrl: replacedUrl } : item
+                ));
+                await discardImage(imageUrl);
+                throw err;
+            }
+            const stillUsed = next.some((item, i) =>
+                i !== index && (item.imageUrl || '').trim() === replacedUrl
+            );
+            if (replacedUrl && replacedUrl !== imageUrl && !stillUsed) {
+                try {
+                    await discardImage(replacedUrl);
+                } catch (err) {
+                    console.error(err);
+                }
             }
         } catch (err) {
             console.error(err);
@@ -183,7 +200,7 @@ const Admin_MainInstagram = () => {
 
                         <div className="space-y-3">
                             <div>
-                                <label className="block text-xs font-medium text-gray-600 mb-1">제목</label>
+                                <label className="block text-xs font-medium text-gray-600 mb-1">릴스 작성자</label>
                                 <input 
                                     type="text"
                                     value={item.title}

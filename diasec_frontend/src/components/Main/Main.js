@@ -1326,7 +1326,7 @@ const Main = () => {
                     <p className="
                         md:text-base text-[clamp(11px,2.086vw,16px)]
                         text-center text-gray-600 mb-4">
-                        디아섹의 릴스를 만나보세요.
+                        디아섹과 함께하는 특별한 순간을 영상으로 만나보세요.
                     </p>
 
                     <div className="relative overflow-hidden mt-3">
@@ -1354,10 +1354,22 @@ const Main = () => {
                                                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                                             />
                                         )}
+                                        {reel.title && (
+                                            <div className="
+                                                absolute inset-0 flex items-center justify-center p-4
+                                                bg-black/60 opacity-0 group-hover:opacity-100
+                                                transition-opacity duration-300
+                                            ">
+                                                <p className="
+                                                    text-white text-center font-semibold leading-snug
+                                                    md:text-base text-[clamp(13px,2.085vw, 16px)]
+                                                    line-clamp-4
+                                                ">
+                                                    {reel.title}
+                                                </p>
+                                            </div>
+                                        )}
                                     </div>
-                                    {reel.title && (
-                                        <p className="mt-2 text-center text-[13px] text-gray-700 line-clamp-1">{reel.title}</p>
-                                    )}
                                 </a>
                             ))}
                         </div>
